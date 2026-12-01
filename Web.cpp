@@ -14,6 +14,7 @@
 #include "MQTT.h"
 #include "GitOTA.h"
 #include "Network.h"
+#include "Scheduler.h"
 
 extern ConfigSettings settings;
 extern SSDPClass SSDP;
@@ -23,6 +24,7 @@ extern Web webServer;
 extern MQTTClass mqtt;
 extern GitUpdater git;
 extern Network net;
+extern SomfyScheduler scheduler;
 
 //#define WEB_MAX_RESPONSE 34768
 #define WEB_MAX_RESPONSE 4096
@@ -1088,6 +1090,11 @@ void Web::begin() {
   server.on("/repeatCommand", []() { webServer.handleRepeatCommand(server); });
   server.on("/shadeCommand", []() { webServer.handleShadeCommand(server); });
   server.on("/groupCommand", []() { webServer.handleGroupCommand(server); });
+  // Scheduler
+  server.on("/schedules", []() { scheduler.handleList(server); });
+  server.on("/saveSchedule", []() { scheduler.handleSave(server); });
+  server.on("/deleteSchedule", []() { scheduler.handleDelete(server); });
+  server.on("/schedules.js", []() { webServer.handleStreamFile(server, "/schedules.js", "text/javascript"); });
   server.on("/setPositions", []() { webServer.handleSetPositions(server); });
   server.on("/setSensor", []() { webServer.handleSetSensor(server); });
   server.on("/upnp.xml", []() { SSDP.schema(server.client()); });

@@ -9,6 +9,7 @@
 #include "Somfy.h"
 #include "MQTT.h"
 #include "GitOTA.h"
+#include "Scheduler.h"
 
 ConfigSettings settings;
 Web webServer;
@@ -18,6 +19,7 @@ rebootDelay_t rebootDelay;
 SomfyShadeController somfy;
 MQTTClass mqtt;
 GitUpdater git;
+SomfyScheduler scheduler;
 
 uint32_t oldheap = 0;
 void setup() {
@@ -36,6 +38,7 @@ void setup() {
   delay(1000);
   net.setup();  
   somfy.begin();
+  scheduler.begin();
   //git.checkForUpdate();
   esp_task_wdt_init(7, true); //enable panic so ESP32 restarts
   esp_task_wdt_add(NULL); //add current thread to WDT watch
@@ -62,6 +65,8 @@ void loop() {
   somfy.loop();
   if(millis() - timing > 100) Serial.printf("Timing Somfy: %ldms\n", millis() - timing);
   timing = millis();
+  esp_task_wdt_reset();
+  scheduler.loop();
   esp_task_wdt_reset();
   if(net.connected() || net.softAPOpened) {
     if(!rebootDelay.reboot && net.connected() && !net.softAPOpened) {
