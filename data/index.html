@@ -115,6 +115,7 @@
 
 
     <script type="text/javascript" src="index.js?v=2.4.7c"></script>
+    <script type="text/javascript" src="schedules.js?v=1"></script>
 </head>
 <body>
     <div id="divContainer" class="container main" data-auth="false">
@@ -140,7 +141,7 @@
                         <div><span style="text-align:right;display:inline-block;width:57px;color:#00bcd4">Speed:</span><span id="spanEthernetSpeed" style="padding-left:4px;display:inline-block;text-align:left;width:120px;">--</span></div>
                     </div>
                 </div>
-                <div class="tab-container"><span class="selected" data-grpid="divSystemSettings">System</span><span data-grpid="divNetworkSettings">Network</span><span data-grpid="divSomfySettings">Somfy</span><span data-grpid="divRadioSettings">Radio</span></div>
+                <div class="tab-container"><span class="selected" data-grpid="divSystemSettings">System</span><span data-grpid="divNetworkSettings">Network</span><span data-grpid="divSomfySettings">Somfy</span><span data-grpid="divRadioSettings">Radio</span><span data-grpid="divSchedules">Schedules</span></div>
                 <div id="divSystemSettings" class="tab-content">
                     <div class="subtab-container"><span class="selected" data-grpid="divSystemOptions">Options</span><span data-grpid="divSecurityOptions">Security</span><span data-grpid="divFirmware">Firmware</span></div>
                     <div id="divSystemOptions" class="subtab-content">
@@ -889,6 +890,37 @@
                         </div>
                     </div>
                 </div>
+                <div id="divSchedules" class="tab-content" style="display:none;padding:10px;">
+                    <div style="text-align:center;font-size:13px;margin-bottom:6px;"><span style="color:#00bcd4;">Device time:</span> <span id="spanSchedTime">--</span></div>
+                    <div id="divSchedList"></div>
+                    <div class="button-container"><button id="btnSchedAdd" type="button" onclick="schedUI.edit(null);">Add schedule</button></div>
+                    <div id="divSchedEdit" style="display:none;border:1px solid #ccc;border-radius:6px;padding:10px;margin-top:8px;">
+                        <div class="field-group"><input id="fldSchedName" type="text" maxlength="20" placeholder="Name" /><label for="fldSchedName">Name</label></div>
+                        <div class="field-group"><select id="selSchedTarget" style="width:100%;font-size:15px;padding:6px;"></select><label for="selSchedTarget" style="margin-top:4px;">Blind / group</label></div>
+                        <div style="margin:6px 0;"><input id="cbSchedUp" type="checkbox" style="display:inline-block;" /> <label for="cbSchedUp" style="display:inline-block;cursor:pointer;">UP at</label> <input id="fldSchedUp" type="time" value="07:00" style="font-size:15px;" /></div>
+                        <div style="margin:6px 0;"><input id="cbSchedDown" type="checkbox" style="display:inline-block;" /> <label for="cbSchedDown" style="display:inline-block;cursor:pointer;">DOWN at</label> <input id="fldSchedDown" type="time" value="20:30" style="font-size:15px;" /></div>
+                        <div style="margin:8px 0;font-size:14px;">
+                            <label><input id="cbSchedDay1" type="checkbox" style="display:inline-block;" />Mon</label>
+                            <label><input id="cbSchedDay2" type="checkbox" style="display:inline-block;" />Tue</label>
+                            <label><input id="cbSchedDay3" type="checkbox" style="display:inline-block;" />Wed</label>
+                            <label><input id="cbSchedDay4" type="checkbox" style="display:inline-block;" />Thu</label>
+                            <label><input id="cbSchedDay5" type="checkbox" style="display:inline-block;" />Fri</label>
+                            <label><input id="cbSchedDay6" type="checkbox" style="display:inline-block;" />Sat</label>
+                            <label><input id="cbSchedDay0" type="checkbox" style="display:inline-block;" />Sun</label>
+                        </div>
+                        <div style="margin:4px 0 8px;font-size:13px;">
+                            <a href="#" onclick="schedUI.setDays(0x3E);return false;">Weekdays</a> |
+                            <a href="#" onclick="schedUI.setDays(0x41);return false;">Weekends</a> |
+                            <a href="#" onclick="schedUI.setDays(0x7F);return false;">Every day</a>
+                        </div>
+                        <div style="margin:6px 0;"><label><input id="cbSchedEnabled" type="checkbox" style="display:inline-block;" checked />Enabled</label></div>
+                        <div class="button-container">
+                            <button type="button" onclick="schedUI.submit();">Save</button>
+                            <button type="button" onclick="schedUI.cancel();">Cancel</button>
+                        </div>
+                    </div>
+                    <div style="text-align:center;margin-top:6px;"><span id="spanSchedMsg"></span></div>
+                </div>
                 <div id="divRadioSettings" style="display:none;">
                     <div class="subtab-container"><span class="selected" data-grpid="divTransceiverSettings">Transceiver</span><span data-grpid="divFrameLog">Logs</span></div>
                     <div id="divTransceiverSettings" class="subtab-content">
@@ -1062,6 +1094,9 @@
                     switch (tab.getAttribute('data-grpid')) {
                         case 'divNetworkSettings':
                             wifi.loadNetwork();
+                            break;
+                        case 'divSchedules':
+                            schedUI.load();
                             break;
                     }
                     let grp = document.getElementById(tab.getAttribute('data-grpid'));
