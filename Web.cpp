@@ -15,6 +15,7 @@
 #include "GitOTA.h"
 #include "Network.h"
 #include "Scheduler.h"
+#include "SchedulerPage.h"
 
 extern ConfigSettings settings;
 extern SSDPClass SSDP;
@@ -1094,6 +1095,11 @@ void Web::begin() {
   server.on("/schedules", []() { scheduler.handleList(server); });
   server.on("/saveSchedule", []() { scheduler.handleSave(server); });
   server.on("/deleteSchedule", []() { scheduler.handleDelete(server); });
+  server.on("/scheduler", []() {
+    server.sendHeader("Content-Encoding", "gzip");
+    server.sendHeader("Cache-Control", "no-cache");
+    server.send_P(200, "text/html", (PGM_P)SCHEDULER_PAGE_GZ, SCHEDULER_PAGE_GZ_LEN);
+  });
   server.on("/schedules.js", []() { webServer.handleStreamFile(server, "/schedules.js", "text/javascript"); });
   server.on("/setPositions", []() { webServer.handleSetPositions(server); });
   server.on("/setSensor", []() { webServer.handleSetSensor(server); });
